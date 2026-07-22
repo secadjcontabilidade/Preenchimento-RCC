@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistente RCC - Conformidade Contábil</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e293b;
+            --primary-light: #334155;
+            --accent: #2563eb;
+            --success: #059669;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --radius: 8px;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        /* Header Estilo Notion */
+        header {
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: var(--primary);
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .progress-step {
+            height: 4px;
+            flex: 1;
+            background: var(--border);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active {
+            background: var(--accent);
+        }
+
+        /* Cards / Seções */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: var(--shadow);
+            display: none; /* Hidden by default */
+        }
+
+        .card.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        /* Formulários */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        input[type="month"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+            background-color: #fff;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            ring: 2px solid rgba(37, 99, 235, 0.1);
+        }
+
+        .checkbox-group, .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .option-item input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Estilo para blocos dinâmicos (Equações) */
+        .dynamic-block {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .btn-add {
+            background: none;
+            border: 2px dashed var(--border);
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            color: var(--accent);
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .btn-add:hover {
+            background: #eff6ff;
+            border-color: var(--accent);
+        }
+
+        /* Botões de Navegação */
+        .actions {
+            margin-top: 32px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        button.primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button.primary:hover {
+            opacity: 0.9;
+        }
+
+        button.secondary {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button.success {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .hidden { display: none; }
+
+        /* Consolidação Final */
+        #final-report {
+            width: 100%;
+            height: 400px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            background: #f8fafc;
+            line-height: 1.4;
+            resize: none;
+        }
+
+        .copy-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Relatório de Conformidade Contábil</h1>
+            <p>Auxiliar de preenchimento para Contadores Públicos Estaduais</p>
+        </header>
+
+        <div class="progress-container" id="progressBar">
+            <div class="progress-step active"></div>
+            <div class="progress-step"></div>
+            <div class="progress-step"></div>
+            <div class="progress-step"></div>
+            <div class="progress-step"></div>
+            <div class="progress-step"></div>
+        </div>
+
+        <form id="rccForm">
+            <!-- Passo 1: Identificação -->
+            <div class="card active" data-step="1">
+                <h2>Dados da Unidade Gestora</h2>
+                <div class="form-group">
+                    <label>Código e Nome da UG</label>
+                    <input type="text" id="ugName" placeholder="Ex: 120101 - Secretaria da Fazenda" required>
+                </div>
+                <div class="form-group">
+                    <label>Mês/Ano de Referência</label>
+                    <input type="month" id="refDate" required>
+                </div>
+            </div>
+
+            <!-- Passo 2: Obrigações -->
+            <div class="card" data-step="2">
+                <h2>Item 3 - Obrigações Acessórias</h2>
+                <p style="margin-bottom: 15px; font-size: 0.9rem; color: var(--text-muted);">Quais obrigações acessórias a sua UG transmitiu neste mês?</p>
+                <div class="checkbox-group">
+                    <label class="option-item"><input type="checkbox" name="obrigacao" value="DCTF"> DCTF</label>
+                    <label class="option-item"><input type="checkbox" name="obrigacao" value="EFD-Reinf"> EFD-Reinf</label>
+                    <label class="option-item"><input type="checkbox" name="obrigacao" value="Não se aplica"> Não se aplica</label>
+                    <label class="option-item"><input type="checkbox" name="obrigacao" value="Outra" id="chkOutra"> Outra</label>
+                </div>
+                <div id="extraObrigacao" class="form-group hidden" style="margin-top: 15px;">
+                    <label>Especifique qual obrigação:</label>
+                    <input type="text" id="txtOutraObrigacao">
+                </div>
+            </div>
+
+            <!-- Passo 3: Equações -->
+            <div class="card" data-step="3">
+                <h2>Item 4.1 - Equações Contábeis</h2>
+                <label>O seu relatório apresentou equações com o status 'Não está em Conformidade'?</label>
+                <div class="radio-group" style="flex-direction: row; gap: 20px; margin-bottom: 20px;">
+                    <label class="option-item"><input type="radio" name="hasEquacao" value="nao" checked> Não</label>
+                    <label class="option-item"><input type="radio" name="hasEquacao" value="sim"> Sim</label>
+                </div>
+
+                <div id="equacoesContainer" class="hidden">
+                    <div id="listaEquacoes">
+                        <!-- Blocos de equações entram aqui -->
+                    </div>
+                    <button type="button" class="btn-add" onclick="addEquacaoBlock()">+ Adicionar outra equação</button>
+                </div>
+            </div>
+
+            <!-- Passo 4: Saldos Invertidos -->
+            <div class="card" data-step="4">
+                <h2>Item 4.2 - Saldos Invertidos</h2>
+                <label>Houve contas com Saldo Invertido neste mês?</label>
+                <div class="radio-group" style="flex-direction: row; gap: 20px; margin-bottom: 20px;">
+                    <label class="option-item"><input type="radio" name="hasInvertido" value="nao" checked> Não</label>
+                    <label class="option-item"><input type="radio" name="hasInvertido" value="sim"> Sim</label>
+                </div>
+
+                <div id="invertidoContainer" class="hidden">
+                    <div class="form-group">
+                        <label>Qual a conta contábil e o valor?</label>
+                        <input type="text" id="invConta" placeholder="Ex: 1.1.1.1.1.01.00 - R$ 1.500,00">
+                    </div>
+                    <div class="form-group">
+                        <label>Por que o saldo inverteu e qual a previsão de ajuste?</label>
+                        <textarea id="invMotivo" rows="3"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passo 5: Conciliação -->
+            <div class="card" data-step="5">
+                <h2>Item 4.3 e 4.4 - Conciliação e Conclusão</h2>
+                <label>Existem pendências na Conciliação Bancária?</label>
+                <div class="radio-group" style="margin-bottom: 20px;">
+                    <label class="option-item"><input type="radio" name="conciliacao" value="nao" checked> Não, conciliação sem pendências</label>
+                    <label class="option-item"><input type="radio" name="conciliacao" value="sim"> Sim, existem pendências</label>
+                </div>
+
+                <div id="conciliacaoContainer" class="hidden">
+                    <div class="form-group">
+                        <label>Descreva a pendência e a ação corretiva:</label>
+                        <textarea id="conciliacaoTxt" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 30px; border-top: 1px solid var(--border); padding-top: 20px;">
+                    <label>Existe alguma observação extra para a conclusão do balancete? (Opcional)</label>
+                    <textarea id="obsFinal" rows="3" placeholder="Espaço para considerações finais..."></textarea>
+                </div>
+            </div>
+
+            <!-- Tela Final: Consolidação -->
+            <div class="card" data-step="6">
+                <h2>Relatório Consolidado</h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Copie o texto abaixo para seu documento oficial:</p>
+                <textarea id="final-report" readonly></textarea>
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="button" class="success" onclick="copyToClipboard()" style="flex: 1;">Copiar Texto</button>
+                    <button type="button" class="secondary" onclick="restartForm()">Novo Relatório</button>
+                </div>
+            </div>
+
+            <div class="actions" id="actionButtons">
+                <button type="button" class="secondary" id="prevBtn" onclick="changeStep(-1)" style="visibility: hidden;">Anterior</button>
+                <button type="button" class="primary" id="nextBtn" onclick="changeStep(1)">Próximo</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="copy-toast" id="toast">Texto copiado com sucesso!</div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 6;
+
+        // Lógica de Navegação
+        function changeStep(n) {
+            if (n === 1 && !validateStep()) return;
+
+            const cards = document.querySelectorAll('.card');
+            cards[currentStep - 1].classList.remove('active');
+            
+            currentStep += n;
+
+            if (currentStep > totalSteps) currentStep = totalSteps;
+            if (currentStep < 1) currentStep = 1;
+
+            cards[currentStep - 1].classList.add('active');
+            updateUI();
+        }
+
+        function updateUI() {
+            // Botões
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const actionButtons = document.getElementById('actionButtons');
+
+            prevBtn.style.visibility = currentStep === 1 ? 'hidden' : 'visible';
+            
+            if (currentStep === totalSteps - 1) {
+                nextBtn.innerText = 'Gerar Relatório';
+                nextBtn.classList.replace('primary', 'success');
+            } else if (currentStep === totalSteps) {
+                actionButtons.classList.add('hidden');
+                generateReport();
+            } else {
+                nextBtn.innerText = 'Próximo';
+                nextBtn.classList.replace('success', 'primary');
+                actionButtons.classList.remove('hidden');
+            }
+
+            // Progress Bar
+            const steps = document.querySelectorAll('.progress-step');
+            steps.forEach((step, idx) => {
+                step.classList.toggle('active', idx < currentStep);
+            });
+        }
+
+        function validateStep() {
+            const currentCard = document.querySelector(`.card[data-step="${currentStep}"]`);
+            const inputs = currentCard.querySelectorAll('input[required]');
+            let valid = true;
+            inputs.forEach(input => {
+                if (!input.value) {
+                    input.style.borderColor = '#ef4444';
+                    valid = false;
+                } else {
+                    input.style.borderColor = 'var(--border)';
+                }
+            });
+            return valid;
+        }
+
+        // Lógica Dinâmica Step 2 (Obrigações)
+        document.getElementById('chkOutra').addEventListener('change', function(e) {
+            document.getElementById('extraObrigacao').classList.toggle('hidden', !e.target.checked);
+        });
+
+        // Lógica Dinâmica Step 3 (Equações)
+        document.getElementsByName('hasEquacao').forEach(radio => {
+            radio.addEventListener('change', function(e) {
+                const container = document.getElementById('equacoesContainer');
+                if (e.target.value === 'sim') {
+                    container.classList.remove('hidden');
+                    if (document.getElementById('listaEquacoes').children.length === 0) addEquacaoBlock();
+                } else {
+                    container.classList.add('hidden');
+                }
+            });
+        });
+
+        function addEquacaoBlock() {
+            const container = document.getElementById('listaEquacoes');
+            const id = Date.now();
+            const block = document.createElement('div');
+            block.className = 'dynamic-block';
+            block.innerHTML = `
+                <div class="form-group">
+                    <label>Número da Equação</label>
+                    <input type="text" class="eq-num" placeholder="Ex: 029">
+                </div>
+                <div class="form-group">
+                    <label>Valor da Divergência (R$)</label>
+                    <input type="text" class="eq-val" placeholder="0,00">
+                </div>
+                <div class="form-group">
+                    <label>Motivo da Pendência</label>
+                    <textarea class="eq-motivo" rows="2" placeholder="Ex: Recebimento de devolução de diárias no último dia..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Documentos Comprobatórios</label>
+                    <input type="text" class="eq-docs" placeholder="Ex: NS 20230001, OB 002">
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" style="color: #ef4444; border: none; background: none; font-size: 0.8rem; cursor: pointer;">[ Remover Equação ]</button>
+            `;
+            container.appendChild(block);
+        }
+
+        // Lógica Dinâmica Step 4 (Invertidos)
+        document.getElementsByName('hasInvertido').forEach(radio => {
+            radio.addEventListener('change', function(e) {
+                document.getElementById('invertidoContainer').classList.toggle('hidden', e.target.value === 'nao');
+            });
+        });
+
+        // Lógica Dinâmica Step 5 (Conciliação)
+        document.getElementsByName('conciliacao').forEach(radio => {
+            radio.addEventListener('change', function(e) {
+                document.getElementById('conciliacaoContainer').classList.toggle('hidden', e.target.value === 'nao');
+            });
+        });
+
+        // GERAÇÃO DO TEXTO FINAL
+        function generateReport() {
+            const ug = document.getElementById('ugName').value;
+            const dataRef = document.getElementById('refDate').value;
+            
+            let text = `RELATÓRIO DE CONFORMIDADE CONTÁBIL\n`;
+            text += `UNIDADE GESTORA: ${ug}\n`;
+            text += `REFERÊNCIA: ${dataRef}\n`;
+            text += `-----------------------------------------------------------\n\n`;
+
+            // Item 3
+            text += `ITEM 3. OBRIGAÇÕES ACESSÓRIAS\n`;
+            const obrs = [];
+            document.querySelectorAll('input[name="obrigacao"]:checked').forEach(c => {
+                if(c.value === 'Outra') {
+                    obrs.push(document.getElementById('txtOutraObrigacao').value);
+                } else {
+                    obrs.push(c.value);
+                }
+            });
+            text += obrs.length > 0 ? `As obrigações transmitidas no período foram: ${obrs.join(', ')}.\n\n` : `Não foram informadas obrigações acessórias no período.\n\n`;
+
+            // Item 4.1
+            text += `ITEM 4.1. EQUAÇÕES CONTÁBEIS\n`;
+            const hasEq = document.querySelector('input[name="hasEquacao"]:checked').value;
+            if (hasEq === 'nao') {
+                text += `Todas as equações apresentam o status 'Em Conformidade'.\n\n`;
+            } else {
+                const blocos = document.querySelectorAll('.dynamic-block');
+                blocos.forEach((b, i) => {
+                    text += `Pendência ${i+1}:\n`;
+                    text += `- Equação: ${b.querySelector('.eq-num').value}\n`;
+                    text += `- Valor: R$ ${b.querySelector('.eq-val').value}\n`;
+                    text += `- Motivo: ${b.querySelector('.eq-motivo').value}\n`;
+                    text += `- Comprovação: ${b.querySelector('.eq-docs').value}\n\n`;
+                });
+            }
+
+            // Item 4.2
+            text += `ITEM 4.2. SALDOS INVERTIDOS\n`;
+            const hasInv = document.querySelector('input[name="hasInvertido"]:checked').value;
+            if (hasInv === 'nao') {
+                text += `Não foram detectadas contas com saldos invertidos no balancete.\n\n`;
+            } else {
+                text += `- Conta/Valor: ${document.getElementById('invConta').value}\n`;
+                text += `- Justificativa: ${document.getElementById('invMotivo').value}\n\n`;
+            }
+
+            // Item 4.3/4.4
+            text += `ITEM 4.3/4.4. CONCILIAÇÃO BANCÁRIA E CONCLUSÃO\n`;
+            const hasConc = document.querySelector('input[name="conciliacao"]:checked').value;
+            if (hasConc === 'nao') {
+                text += `A conciliação bancária foi realizada, não restando pendências para o mês de referência.\n`;
+            } else {
+                text += `Pendências na conciliação: ${document.getElementById('conciliacaoTxt').value}\n`;
+            }
+
+            const obs = document.getElementById('obsFinal').value;
+            if (obs) text += `\nObservações Adicionais: ${obs}\n`;
+
+            text += `\n-----------------------------------------------------------\n`;
+            text += `Gerado eletronicamente em: ${new Date().toLocaleString('pt-BR')}`;
+
+            document.getElementById('final-report').value = text;
+        }
+
+        function copyToClipboard() {
+            const copyText = document.getElementById("final-report");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+            
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+        }
+
+        function restartForm() {
+            if(confirm("Deseja limpar todos os dados e começar um novo relatório?")) {
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
